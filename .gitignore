@@ -1,0 +1,28 @@
+# Dependencies
+fe/node_modules/
+be/vendor/
+
+# Build outputs
+fe/dist/
+be/public/build/
+be/public/hot
+
+# Environment secrets
+.env
+fe/.env
+be/.env
+be/.env.*
+!be/.env.example
+
+# Local databases & uploaded media
+be/database/*.sqlite
+be/storage/app/public/*
+!be/storage/app/public/.gitignore
+be/storage/logs/*
+!be/storage/logs/.gitignore
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
