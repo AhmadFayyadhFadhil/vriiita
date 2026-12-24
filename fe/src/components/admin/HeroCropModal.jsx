@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Crop, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
-import { API_BASE_URL } from '../../api/client'
 
 const OUT_W = 900
 const OUT_H = 1200
@@ -30,11 +29,11 @@ export default function HeroCropModal({
       return
     }
 
-    // Fetch saved hero image via CORS-enabled Laravel API endpoint as a same-origin blob
+    // Fetch saved Supabase public image as a same-origin blob (zero CORS canvas taint)
     let active = true
     let createdBlob = null
     setResolvedSrc(imageSrc)
-    fetch(`${API_BASE_URL}/media/hero?t=${Date.now()}`)
+    fetch(imageSrc)
       .then((res) => (res.ok ? res.blob() : null))
       .then((blob) => {
         if (!active || !blob) return

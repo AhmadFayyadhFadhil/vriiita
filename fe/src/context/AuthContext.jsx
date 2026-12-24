@@ -1,50 +1,47 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { adminLogin, adminLogout, adminMe } from '../api/adminApi'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { adminLogin, adminLogout } from '../api/adminApi'
+import { supabase } from '../api/supabaseClient'
 
 const AuthContext = createContext(null)
+
+const mapUser = (u) =>
+  u
+    ? {
+        id: u.id,
+        email: u.email,
+        name: u.user_metadata?.name || 'Admin VRITA',
+      }
+    : null
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  const checkAuth = useCallback(async () => {
-    const token = localStorage.getItem('vrita_admin_token')
-    if (!token) {
-      setUser(null)
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(mapUser(data?.session?.user))
       setLoading(false)
-      return
-    }
-    try {
-      const data = await adminMe()
-      setUser(data.user)
-    } catch {
-      localStorage.removeItem('vrita_admin_token')
-      setUser(null)
-    } finally {
+    })
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(mapUser(session?.user))
       setLoading(false)
+    })
+
+    return () => {
+      listener?.subscription?.unsubscribe()
     }
   }, [])
 
-  useEffect(() => {
-    checkAuth()
-  }, [checkAuth])
-
   const login = async (credentials) => {
     const data = await adminLogin(credentials)
-    localStorage.setItem('vrita_admin_token', data.token)
     setUser(data.user)
     return data
   }
 
   const logout = async () => {
-    try {
-      await adminLogout()
-    } catch {
-      // ignore
-    } finally {
-      localStorage.removeItem('vrita_admin_token')
-      setUser(null)
-    }
+    await adminLogout()
+    setUser(null)
   }
 
   return (
