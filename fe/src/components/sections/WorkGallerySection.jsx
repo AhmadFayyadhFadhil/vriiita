@@ -49,15 +49,23 @@ export default function WorkGallerySection({ section, projects = [], onSelectPro
     pointerStartTime.current = performance.now()
     didDrag.current = false
     setDragOffset(0)
-    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
   const handlePointerMove = (e) => {
     if (!isDragging) return
     const dx = e.clientX - pointerStartX.current
-    if (Math.abs(dx) > 6) didDrag.current = true
-    // Soft rubber-band damping so dragging feels heavy & luxurious
-    setDragOffset(dx * 0.85)
+    if (Math.abs(dx) > 8 && !didDrag.current) {
+      didDrag.current = true
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+      } catch {
+        // ignore
+      }
+    }
+    if (didDrag.current) {
+      // Soft rubber-band damping so dragging feels heavy & luxurious
+      setDragOffset(dx * 0.85)
+    }
   }
 
   const handlePointerEnd = () => {
